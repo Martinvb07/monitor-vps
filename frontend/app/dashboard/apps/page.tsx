@@ -63,7 +63,7 @@ export default function MisAppsPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// entregas</span>
-        <span className="ttl">MIS APPS</span>
+        <span className="ttl">Mis Apps</span>
         <span className="meta">{apps.length} apps · {stats.recientes} versiones esta semana</span>
       </div>
 

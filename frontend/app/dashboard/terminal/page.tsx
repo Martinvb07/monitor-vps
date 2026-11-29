@@ -226,7 +226,7 @@ export default function TerminalPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 007</span>
-        <span className="ttl">TERMINAL_SSH</span>
+        <span className="ttl">Terminal SSH</span>
         <span className="meta" style={{ color: statusColor[status] }}>
           ● {statusLabel[status]}
         </span>

@@ -65,8 +65,8 @@ export default function LoginPage() {
 
       <div className="login-box">
         <div className="login-header">
-          <div className="login-brand">MARTIN<span className="dot">.</span>HQ</div>
-          <div className="login-subtitle">// panel de control — acceso restringido</div>
+          <div className="login-brand"><span className="nav-brand-mark">M</span><span>MARTIN<span className="dot">.</span>HQ</span></div>
+          <div className="login-subtitle">Tu panel de control. Inicia sesión para continuar.</div>
         </div>
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="field-group">

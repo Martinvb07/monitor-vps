@@ -77,7 +77,7 @@ export default function AlertasPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 003</span>
-        <span className="ttl">ALERTAS</span>
+        <span className="ttl">Alertas</span>
         <span className="meta">{loading ? '—' : `${activas} activas · ${resueltas} resueltas`}</span>
       </div>
 

@@ -79,15 +79,17 @@ export default function AjustesPage() {
     }
   }
 
-  const webhookUrl = typeof window !== 'undefined'
-    ? `${window.location.origin.replace('3001', '3000')}/webhook/deploy`
-    : 'http://tu-vps:3000/webhook/deploy';
+  // Se calcula en el navegador después de montar para que coincida con el HTML del servidor.
+  const [webhookUrl, setWebhookUrl] = useState('http://tu-vps:3000/webhook/deploy');
+  useEffect(() => {
+    setWebhookUrl(`${window.location.origin.replace('3001', '3000')}/webhook/deploy`);
+  }, []);
 
   return (
     <>
       <div className="sec-marker reveal in">
         <span className="num">// ajustes</span>
-        <span className="ttl">CONFIGURACIÓN</span>
+        <span className="ttl">Configuración</span>
       </div>
 
       {/* 2FA */}
@@ -342,9 +344,11 @@ function PushSection({ toast }: { toast: ToastFn }) {
   );
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64  = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
   const raw     = window.atob(base64);
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+  const out = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
 }

@@ -321,7 +321,7 @@ export default function BackupsPage() {
       {/* Header */}
       <div className="sec-marker reveal in">
         <span className="num">// backup</span>
-        <span className="ttl">SISTEMA_DE_BACKUPS</span>
+        <span className="ttl">Sistema de backups</span>
         <span className="meta">guardados localmente · {selectedCount} componentes</span>
         <button
           className="btn-deploy"
@@ -338,7 +338,7 @@ export default function BackupsPage() {
       {/* Componentes detectados — click abre modal, checkbox selecciona */}
       <div className="sec-marker reveal in d1" style={{ marginTop: 8, borderTop: 'none' }}>
         <span className="num">// detectado</span>
-        <span className="ttl">COMPONENTES</span>
+        <span className="ttl">Componentes</span>
         <span className="meta" style={{ fontSize: 11, color: 'var(--muted)' }}>
           clic para ver detalles · checkbox para incluir en backup
         </span>
@@ -424,7 +424,7 @@ export default function BackupsPage() {
         <>
           <div className="sec-marker reveal in d2" style={{ marginTop: 32 }}>
             <span className="num">// output</span>
-            <span className="ttl">PROGRESO</span>
+            <span className="ttl">Progreso</span>
             <span className="meta" style={{ color: running ? 'var(--warn)' : 'var(--up)' }}>
               {running ? '● corriendo' : '✓ completado'}
             </span>
@@ -442,7 +442,7 @@ export default function BackupsPage() {
       {/* Lista de backups */}
       <div className="sec-marker reveal in d2" style={{ marginTop: 32 }}>
         <span className="num">// guardados</span>
-        <span className="ttl">BACKUPS</span>
+        <span className="ttl">Backups</span>
         <span className="meta">{backups.length} {backups.length === 1 ? 'backup' : 'backups'}</span>
         <button className="btn-check-now" onClick={loadBackups} style={{ marginLeft: 'auto' }}>Refrescar →</button>
       </div>

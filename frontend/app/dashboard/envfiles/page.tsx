@@ -68,7 +68,7 @@ export default function EnvFilesPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// env</span>
-        <span className="ttl">VARIABLES DE ENTORNO</span>
+        <span className="ttl">Variables de entorno</span>
         <span className="meta">{files.length} archivos</span>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)' }}>SERVIDOR</span>

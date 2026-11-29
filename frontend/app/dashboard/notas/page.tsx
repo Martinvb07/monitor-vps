@@ -65,7 +65,7 @@ function Scratchpad({ note, onSave }: { note: Note; onSave: (n: Note) => void })
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 001</span>
-        <span className="ttl">MARKDOWN_EDITOR</span>
+        <span className="ttl">Editor Markdown</span>
         <span className="meta" style={{ color: saving ? 'var(--warn)' : 'var(--up)' }}>
           {saving ? '● guardando' : `✓ ${timeStr(savedAt)}`}
         </span>
@@ -113,7 +113,7 @@ function NotasRapidas({ notes, onCreate, onUpdate, onDelete }: {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 002</span>
-        <span className="ttl">NOTAS_RÁPIDAS</span>
+        <span className="ttl">Notas rápidas</span>
         <span className="meta">{notes.length} notas</span>
         <button className="btn-check-now" style={{ marginLeft: 'auto' }}
           onClick={() => setCreating(true)}>+ Nueva →</button>

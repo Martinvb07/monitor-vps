@@ -36,7 +36,7 @@ export default function SeguridadPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 005</span>
-        <span className="ttl">SEGURIDAD</span>
+        <span className="ttl">Seguridad</span>
         <span className="meta">análisis de logs</span>
       </div>
 
@@ -67,7 +67,7 @@ export default function SeguridadPage() {
           {/* Headers check */}
           <div className="sec-marker reveal in d1" style={{ marginTop: 48 }}>
             <span className="num">// headers</span>
-            <span className="ttl">SEGURIDAD DE CABECERAS</span>
+            <span className="ttl">Seguridad de cabeceras</span>
             <span className="meta">por sitio</span>
           </div>
 
@@ -100,7 +100,7 @@ export default function SeguridadPage() {
           {/* IPs bloqueadas */}
           <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
             <span className="num">// ips</span>
-            <span className="ttl">IPS BLOQUEADAS</span>
+            <span className="ttl">IPs bloqueadas</span>
             <span className="meta">{data?.ipsBlockeadas ?? 0} detectadas</span>
           </div>
 
@@ -126,7 +126,7 @@ export default function SeguridadPage() {
           {/* Endpoints con fallos */}
           <div className="sec-marker reveal in d3" style={{ marginTop: 48 }}>
             <span className="num">// endpoints</span>
-            <span className="ttl">FALLOS POR ENDPOINT</span>
+            <span className="ttl">Fallos por endpoint</span>
             <span className="meta">401 / 403</span>
           </div>
 

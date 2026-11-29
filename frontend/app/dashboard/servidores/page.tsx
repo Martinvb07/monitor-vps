@@ -85,7 +85,7 @@ export default function ServidoresPage() {
       <>
         <div className="sec-marker reveal in">
           <span className="num">// 008</span>
-          <span className="ttl">SERVIDORES</span>
+          <span className="ttl">Servidores</span>
         </div>
         <div className="empty-state" style={{ marginTop: 48 }}>
           <p>— No hay servidores remotos configurados</p>
@@ -112,7 +112,7 @@ SERVER_2_PASSWORD=tu_password`}
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 008</span>
-        <span className="ttl">SERVIDORES</span>
+        <span className="ttl">Servidores</span>
         <span className="meta">{states.length} configurados</span>
       </div>
 

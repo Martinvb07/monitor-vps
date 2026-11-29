@@ -51,7 +51,7 @@ export default function SitiosPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// sitios</span>
-        <span className="ttl">SITIOS_MONITOREADOS</span>
+        <span className="ttl">Sitios monitoreados</span>
         <span className="meta">{loading ? '—' : `${sites.length} sitios`}</span>
       </div>
 
@@ -90,7 +90,7 @@ export default function SitiosPage() {
       {/* Agregar */}
       <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
         <span className="num">// agregar</span>
-        <span className="ttl">NUEVO SITIO</span>
+        <span className="ttl">Nuevo sitio</span>
       </div>
 
       <div className="deploy-form-wrapper reveal in d2">

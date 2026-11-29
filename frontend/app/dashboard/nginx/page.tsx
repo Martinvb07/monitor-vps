@@ -79,7 +79,7 @@ export default function NginxPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// nginx</span>
-        <span className="ttl">NGINX EDITOR</span>
+        <span className="ttl">Editor de Nginx</span>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--muted)' }}>SERVIDOR</span>
           <Select

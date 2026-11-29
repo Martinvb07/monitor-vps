@@ -172,7 +172,7 @@ export default function DeploysPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 006</span>
-        <span className="ttl">DEPLOYS</span>
+        <span className="ttl">Deploys</span>
         <span className="meta">{loading ? '—' : `${deploys.length} registros`}</span>
       </div>
 
@@ -181,7 +181,7 @@ export default function DeploysPage() {
         <div className="reveal in" style={{ marginBottom: 48 }}>
           <div className="sec-marker" style={{ marginBottom: 0 }}>
             <span className="num" style={{ color: 'var(--muted)' }}>github</span>
-            <span className="ttl">COMMITS RECIENTES</span>
+            <span className="ttl">Commits recientes</span>
             <span className="meta">@{GH_USER}</span>
           </div>
 
@@ -322,7 +322,7 @@ export default function DeploysPage() {
       {/* ── Historial ── */}
       <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
         <span className="num">// historial</span>
-        <span className="ttl">REGISTROS</span>
+        <span className="ttl">Registros</span>
         <span className="meta">últimos 100</span>
       </div>
 

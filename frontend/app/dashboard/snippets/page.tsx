@@ -51,7 +51,7 @@ export default function SnippetsPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// devops</span>
-        <span className="ttl">SNIPPETS</span>
+        <span className="ttl">Snippets</span>
         <span className="meta">{snippets.length} comandos guardados</span>
         <button className="btn-check-now" style={{ marginLeft: 'auto' }}
           onClick={() => setModal({ mode: 'create' })}>+ Nuevo →</button>

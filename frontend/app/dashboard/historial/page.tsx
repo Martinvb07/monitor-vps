@@ -2,13 +2,15 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import {
-  ResponsiveContainer, LineChart, Line,
+  ResponsiveContainer,
   XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar,
+  AreaChart, Area,
 } from 'recharts';
+import { ChartTooltip, chartAxis } from '@/components/ChartKit';
 import { api, type HistoryEntry, type DailyEntry, type Site } from '@/lib/api';
 
-const COLORS = ['#e63319', '#1a8a4a', '#0a0a0a', '#4a9eff', '#b06be0', '#d97706', '#0ea5e9'];
+const COLORS = ['#e63319', '#16a34a', '#4a9eff', '#8b5cf6', '#d97706', '#0ea5e9', '#db2777'];
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
@@ -126,7 +128,7 @@ export default function HistorialPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 002</span>
-        <span className="ttl">HISTORIAL</span>
+        <span className="ttl">Historial</span>
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
           <button className={`btn-check-now${view === '48h' ? '' : ''}`} style={{ opacity: view === '48h' ? 1 : 0.45 }} onClick={() => setView('48h')}>48h</button>
           <button className="btn-check-now" style={{ opacity: view === '30d' ? 1 : 0.45 }} onClick={() => setView('30d')}>30d</button>
@@ -180,7 +182,7 @@ export default function HistorialPage() {
           {/* Gráfica latencia */}
           <div className="sec-marker reveal in d1" style={{ marginTop: 48 }}>
             <span className="num">// latencia</span>
-            <span className="ttl">RESPUESTA EN MS</span>
+            <span className="ttl">Tiempo de respuesta</span>
             <span className="meta">{selected === 'all' ? 'todos los sitios' : sites.find((s) => s.id === selected)?.nombre}</span>
           </div>
           <div className="hist-chart reveal in d1">
@@ -188,16 +190,24 @@ export default function HistorialPage() {
               <p className="empty-state">— Sin datos todavía.</p>
             ) : (
               <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" vertical={false} />
-                  <XAxis dataKey="time" tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={{ stroke: 'var(--rule)' }} interval="preserveStartEnd" />
-                  <YAxis tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}ms`} width={52} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }} />
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
+                  <defs>
+                    {visibleSites.map(({ id }, idx) => (
+                      <linearGradient key={id} id={`gLat-${id}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={siteColor(idx)} stopOpacity={0.28} />
+                        <stop offset="100%" stopColor={siteColor(idx)} stopOpacity={0} />
+                      </linearGradient>
+                    ))}
+                  </defs>
+                  <CartesianGrid stroke="var(--rule)" vertical={false} />
+                  <XAxis dataKey="time" {...chartAxis} minTickGap={40} />
+                  <YAxis {...chartAxis} tickFormatter={(v) => `${v} ms`} width={60} />
+                  <Tooltip content={<ChartTooltip unit=" ms" />} cursor={{ stroke: 'var(--rule-2)' }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontFamily: 'var(--font-display)', fontSize: 12, paddingTop: 8 }} />
                   {visibleSites.map(({ id, nombre }, idx) => (
-                    <Line key={id} type="monotone" dataKey={id} name={nombre} stroke={siteColor(idx)} strokeWidth={1.5} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} connectNulls={false} />
+                    <Area key={id} type="monotone" dataKey={id} name={nombre} stroke={siteColor(idx)} strokeWidth={2} fill={`url(#gLat-${id})`} dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }} connectNulls={false} />
                   ))}
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
@@ -205,7 +215,7 @@ export default function HistorialPage() {
           {/* Tabla últimas lecturas */}
           <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
             <span className="num">// lecturas</span>
-            <span className="ttl">ÚLTIMAS ENTRADAS</span>
+            <span className="ttl">Últimas lecturas</span>
             <span className="meta">más reciente primero</span>
           </div>
           <div className="hist-table reveal in d2">
@@ -237,7 +247,7 @@ export default function HistorialPage() {
           {/* Vista 30 días */}
           <div className="sec-marker reveal in d1" style={{ marginTop: 48 }}>
             <span className="num">// uptime</span>
-            <span className="ttl">ÚLTIMOS 30 DÍAS</span>
+            <span className="ttl">Últimos 30 días</span>
             <span className="meta">{selected === 'all' ? 'todos los sitios' : sites.find((s) => s.id === selected)?.nombre}</span>
           </div>
           <div className="hist-chart reveal in d1">
@@ -246,13 +256,13 @@ export default function HistorialPage() {
             ) : (
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={dailyChart} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={{ stroke: 'var(--rule)' }} interval="preserveStartEnd" />
-                  <YAxis domain={[0, 100]} tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} width={40} />
-                  <Tooltip content={<DailyTooltip />} />
-                  <Legend wrapperStyle={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }} />
+                  <CartesianGrid stroke="var(--rule)" vertical={false} />
+                  <XAxis dataKey="label" {...chartAxis} minTickGap={20} />
+                  <YAxis domain={[0, 100]} {...chartAxis} tickFormatter={(v) => `${v}%`} width={44} />
+                  <Tooltip content={<DailyTooltip />} cursor={{ fill: 'var(--paper-2)', radius: 8 } as object} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontFamily: 'var(--font-display)', fontSize: 12, paddingTop: 8 }} />
                   {visibleSites.map(({ id, nombre }, idx) => (
-                    <Bar key={id} dataKey={id} name={nombre} fill={siteColor(idx)} radius={[2, 2, 0, 0]} maxBarSize={20} />
+                    <Bar key={id} dataKey={id} name={nombre} fill={siteColor(idx)} radius={[6, 6, 2, 2]} maxBarSize={18} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
@@ -262,7 +272,7 @@ export default function HistorialPage() {
           {/* Tabla 30 días */}
           <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
             <span className="num">// tabla</span>
-            <span className="ttl">UPTIME POR DÍA</span>
+            <span className="ttl">Uptime por día</span>
           </div>
           <div className="hist-table reveal in d2">
             <div className="hist-row hist-row-head">

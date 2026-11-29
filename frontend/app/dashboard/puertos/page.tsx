@@ -33,7 +33,7 @@ export default function PuertosPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// puertos</span>
-        <span className="ttl">MONITOREO_DE_PUERTOS</span>
+        <span className="ttl">Monitoreo de puertos</span>
         <span className="meta">{loading ? '—' : `${openCount}/${total} abiertos`}</span>
         <button className="btn-check-now" onClick={() => { setChecking(true); fetchPorts(); }} disabled={checking}>
           {checking ? 'Checking...' : 'Check ahora →'}

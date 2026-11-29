@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type Pm2Process, type SystemMetrics, type MetricsPoint, type ProcessEntry, type DiskEntry } from '@/lib/api';
 import { useStatus } from '@/components/StatusContext';
 import { useToast } from '@/components/Toast';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { FiCpu, FiLayers, FiHardDrive, FiClock } from 'react-icons/fi';
+import { ChartTooltip, chartAxis } from '@/components/ChartKit';
 
 function timeAgo(iso: string): string {
   const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
@@ -16,6 +18,25 @@ function timeAgo(iso: string): string {
 function sslColor(d: number) { return d < 14 ? 'crit' : d < 30 ? 'warn' : ''; }
 function latColor(ms: number) { return ms > 2000 ? 'crit' : ms > 800 ? 'warn' : ''; }
 function pctColor(p: number)  { return p > 85 ? 'crit' : p > 65 ? 'warn' : ''; }
+function fmtMB(mb: number) {
+  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`;
+}
+
+function ResourceCard({ icon, label, pct, detail }: { icon: React.ReactNode; label: string; pct: number | null; detail: string }) {
+  const nivel = pct == null ? '' : pct > 85 ? 'crit' : pct > 65 ? 'warn' : 'ok';
+  return (
+    <div className={`res-card ${nivel}`}>
+      <div className="res-head">
+        <span className="res-ico">{icon}</span>
+        <span className="res-label">{label}</span>
+        <span className="res-pct">{pct == null ? '—' : `${pct}%`}</span>
+      </div>
+      <div className="res-bar"><span style={{ width: `${Math.min(100, pct ?? 0)}%` }} /></div>
+      <div className="res-detail">{detail}</div>
+    </div>
+  );
+}
+
 function fmtUptime(s: number) {
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
@@ -133,7 +154,7 @@ export default function DashboardPage() {
       {/* ── Estado ── */}
       <div className="sec-marker reveal in">
         <span className="num">// 001</span>
-        <span className="ttl">ESTADO_DEL_SISTEMA</span>
+        <span className="ttl">Estado de tus sitios</span>
         <span className="meta">
           {loading ? 'conectando...' : `${sites.filter((s) => s.online).length}/${sites.length} online`}
           {connected && <span style={{ color: 'var(--up)', marginLeft: 8 }}>● live</span>}
@@ -203,7 +224,7 @@ export default function DashboardPage() {
       {/* ── Alertas ── */}
       <div className="sec-marker reveal in d2">
         <span className="num">// 002</span>
-        <span className="ttl">ALERTAS_ACTIVAS</span>
+        <span className="ttl">Alertas activas</span>
         <span className="meta">{activeAlerts.length} sin resolver</span>
       </div>
 
@@ -240,7 +261,7 @@ export default function DashboardPage() {
         <>
           <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
             <span className="num">// 003</span>
-            <span className="ttl">PROCESOS_PM2</span>
+            <span className="ttl">Procesos PM2</span>
             <span className="meta">{pm2.filter((p) => p.status === 'online').length}/{pm2.length} online</span>
           </div>
           <div className="pm2-list reveal in d2">
@@ -270,7 +291,7 @@ export default function DashboardPage() {
         <>
           <div className="sec-marker reveal in d2" style={{ marginTop: 48 }}>
             <span className="num">// sys</span>
-            <span className="ttl">RECURSOS</span>
+            <span className="ttl">Recursos del servidor</span>
             <span className="meta">
               {metrics.hostname}
               {(metrics as SystemMetrics & { source?: string }).source === 'ssh' && (
@@ -281,43 +302,16 @@ export default function DashboardPage() {
               )}
             </span>
           </div>
-          <div className="sites-grid reveal in d2" style={{ '--cols': 3, marginBottom: 0 } as React.CSSProperties}>
-            <div className="site-card">
-              <div className="site-card-name" style={{ marginBottom: 16 }}>CPU</div>
-              <div className={`site-metric-value ${pctColor(metrics.cpu.pct)}`} style={{ fontSize: 32, fontWeight: 700 }}>
-                {metrics.cpu.pct}%
-              </div>
-              <div className="site-metric-label" style={{ marginTop: 8 }}>
-                load avg {metrics.cpu.load[0].toFixed(2)} · {metrics.cpu.cores} cores
-              </div>
-            </div>
-            <div className="site-card">
-              <div className="site-card-name" style={{ marginBottom: 16 }}>RAM</div>
-              <div className={`site-metric-value ${pctColor(metrics.ram.pct)}`} style={{ fontSize: 32, fontWeight: 700 }}>
-                {metrics.ram.pct}%
-              </div>
-              <div className="site-metric-label" style={{ marginTop: 8 }}>
-                {metrics.ram.used}MB / {metrics.ram.total}MB
-              </div>
-            </div>
-            <div className="site-card" style={{ borderRight: 0 }}>
-              <div className="site-card-name" style={{ marginBottom: 16 }}>DISCO</div>
-              {metrics.disk ? (
-                <>
-                  <div className={`site-metric-value ${pctColor(metrics.disk.pct)}`} style={{ fontSize: 32, fontWeight: 700 }}>
-                    {metrics.disk.pct}%
-                  </div>
-                  <div className="site-metric-label" style={{ marginTop: 8 }}>
-                    {metrics.disk.used}MB / {metrics.disk.total}MB
-                  </div>
-                </>
-              ) : (
-                <div className="site-metric-value" style={{ fontSize: 32, fontWeight: 700 }}>—</div>
-              )}
-            </div>
+          <div className="res-grid reveal in d2">
+            <ResourceCard icon={<FiCpu />} label="CPU" pct={metrics.cpu.pct}
+              detail={`Carga ${metrics.cpu.load[0].toFixed(2)} · ${metrics.cpu.cores} núcleos`} />
+            <ResourceCard icon={<FiLayers />} label="Memoria RAM" pct={metrics.ram.pct}
+              detail={`${fmtMB(metrics.ram.used)} de ${fmtMB(metrics.ram.total)}`} />
+            <ResourceCard icon={<FiHardDrive />} label="Disco" pct={metrics.disk ? metrics.disk.pct : null}
+              detail={metrics.disk ? `${fmtMB(metrics.disk.used)} de ${fmtMB(metrics.disk.total)}` : 'Sin datos'} />
           </div>
-          <div className="site-card-footer" style={{ padding: '10px 40px', border: '1px solid var(--ink)', borderTop: 'none', marginBottom: 0 }}>
-            Uptime del servidor: {fmtUptime(metrics.uptime)} · actualiza cada 10s
+          <div className="res-foot reveal in d2">
+            <FiClock /> Servidor encendido hace {fmtUptime(metrics.uptime)} · se actualiza cada 10 s
           </div>
         </>
       )}
@@ -327,40 +321,40 @@ export default function DashboardPage() {
         <>
           <div className="sec-marker reveal in d2" style={{ marginTop: 32 }}>
             <span className="num">// trend</span>
-            <span className="ttl">TENDENCIA</span>
+            <span className="ttl">Tendencia de CPU y RAM</span>
             <span className="meta">{metricsHistory.length} lecturas · últimos {Math.round(metricsHistory.length * 10 / 60)}min</span>
           </div>
-          <div className="hist-chart reveal in d2" style={{ marginBottom: 56 }}>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={metricsHistory} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" vertical={false} />
-                <XAxis
-                  dataKey="timestamp"
-                  tickFormatter={(t) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
-                  tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }}
-                  tickLine={false}
-                  axisLine={{ stroke: 'var(--rule)' }}
-                  interval="preserveStartEnd"
-                />
-                <YAxis
-                  domain={[0, 100]}
-                  tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v) => `${v}%`}
-                  width={40}
-                />
-                <Tooltip
-                  contentStyle={{ background: 'var(--paper-2)', border: '1px solid var(--rule)', fontFamily: 'var(--font-mono)', fontSize: 11 }}
-                  formatter={(val: number, name: string) => [`${val}%`, name.toUpperCase()]}
-                  labelFormatter={(t) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                />
-                <Line type="monotone" dataKey="cpu" name="cpu" stroke="var(--signal)" strokeWidth={1.5} dot={false} activeDot={{ r: 3, strokeWidth: 0 }} />
-                <Line type="monotone" dataKey="ram" name="ram" stroke="#4a9eff" strokeWidth={1.5} dot={false} activeDot={{ r: 3, strokeWidth: 0 }} />
+          <div className="chart-card reveal in d2" style={{ marginBottom: 56 }}>
+            <div className="chart-legend">
+              <span><i style={{ background: 'var(--signal)' }} /> CPU</span>
+              <span><i style={{ background: '#4a9eff' }} /> RAM</span>
+              {metricsHistory.some((p) => p.disk !== null) && <span><i style={{ background: 'var(--muted)' }} /> Disco</span>}
+            </div>
+            <ResponsiveContainer width="100%" height={240}>
+              <AreaChart data={metricsHistory} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gCpu" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--signal)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="var(--signal)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="gRam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4a9eff" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#4a9eff" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="var(--rule)" strokeDasharray="0" vertical={false} />
+                <XAxis dataKey="timestamp" {...chartAxis} minTickGap={40}
+                  tickFormatter={(t) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })} />
+                <YAxis domain={[0, 100]} {...chartAxis} tickFormatter={(v) => `${v}%`} width={44} />
+                <Tooltip cursor={{ stroke: 'var(--rule-2)', strokeWidth: 1 }}
+                  content={<ChartTooltip unit="%" names={{ cpu: 'CPU', ram: 'RAM', disk: 'Disco' }}
+                    labelFormat={(t) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} />} />
                 {metricsHistory.some((p) => p.disk !== null) && (
-                  <Line type="monotone" dataKey="disk" name="disk" stroke="var(--muted)" strokeWidth={1} dot={false} activeDot={{ r: 3, strokeWidth: 0 }} />
+                  <Area type="monotone" dataKey="disk" name="disk" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray="4 4" fill="none" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--surface)' }} />
                 )}
-              </LineChart>
+                <Area type="monotone" dataKey="ram" name="ram" stroke="#4a9eff" strokeWidth={2} fill="url(#gRam)" dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }} />
+                <Area type="monotone" dataKey="cpu" name="cpu" stroke="var(--signal)" strokeWidth={2} fill="url(#gCpu)" dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }} />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </>
@@ -369,7 +363,7 @@ export default function DashboardPage() {
       {/* ── Top procesos ── */}
       <div className="sec-marker reveal in d3" style={{ marginTop: 48 }}>
         <span className="num">// proc</span>
-        <span className="ttl">TOP_PROCESOS</span>
+        <span className="ttl">Procesos que más consumen</span>
         <span className="meta">CPU más altos</span>
         <button className="btn-check-now" onClick={handleLoadProcesses} disabled={loadingProcs} style={{ marginLeft: 'auto' }}>
           {loadingProcs ? 'Cargando...' : processes ? 'Refrescar →' : 'Cargar →'}
@@ -399,7 +393,7 @@ export default function DashboardPage() {
       {/* ── Disk breakdown ── */}
       <div className="sec-marker reveal in d3" style={{ marginTop: 48 }}>
         <span className="num">// disk</span>
-        <span className="ttl">USO_POR_PROYECTO</span>
+        <span className="ttl">Disco por proyecto</span>
         <span className="meta">{diskBreakdown ? diskBreakdown.dir : '/var/www'}</span>
         <button className="btn-check-now" onClick={handleLoadDisk} disabled={loadingDisk} style={{ marginLeft: 'auto' }}>
           {loadingDisk ? 'Cargando...' : diskBreakdown ? 'Refrescar →' : 'Cargar →'}
@@ -424,7 +418,7 @@ export default function DashboardPage() {
       {/* ── VPS Update ── */}
       <div className="sec-marker reveal in d3" style={{ marginTop: 48 }}>
         <span className="num">// sys</span>
-        <span className="ttl">SISTEMA</span>
+        <span className="ttl">Sistema</span>
         <button
           className="btn-check-now"
           onClick={handleVpsUpdate}

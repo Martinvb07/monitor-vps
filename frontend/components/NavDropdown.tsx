@@ -3,55 +3,64 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-type NavItem = { href: string; label: string };
+import { FiChevronDown } from 'react-icons/fi';
+import type { NavGroup } from '@/lib/nav';
 
 type Props = {
-  label: string;
-  items: NavItem[];
+  group: NavGroup;
   badge?: number;
 };
 
-export default function NavDropdown({ label, items, badge }: Props) {
+export default function NavDropdown({ group, badge }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  const isActive = items.some((i) => pathname === i.href);
+  const isActive = group.items.some((i) => pathname === i.href);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
+    function handleKey(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false); }
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   return (
     <div className="nav-dropdown" ref={ref}>
       <button
         type="button"
-        className={`nav-link nav-dropdown-btn ${isActive ? 'is-active' : ''}`}
+        className={`nav-link nav-dropdown-btn ${isActive ? 'is-active' : ''} ${open ? 'is-open' : ''}`}
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
       >
-        {label}
+        <group.icon />
+        {group.label}
         {badge != null && badge > 0 && (
           <span className="nav-badge">{badge > 9 ? '9+' : badge}</span>
         )}
-        <span className={`nav-dropdown-arrow ${open ? 'is-open' : ''}`}>↓</span>
+        <FiChevronDown className={`nav-dropdown-arrow ${open ? 'is-open' : ''}`} />
       </button>
 
       {open && (
         <div className="nav-dropdown-list">
-          {items.map((item) => (
+          {group.items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={`nav-dropdown-item ${pathname === item.href ? 'is-active' : ''}`}
               onClick={() => setOpen(false)}
             >
-              {pathname === item.href && <span className="nav-dropdown-dot">●</span>}
-              {item.label}
+              <span className="nav-dropdown-ico"><item.icon /></span>
+              <span className="nav-dropdown-txt">
+                <strong>{item.label}</strong>
+                <small>{item.desc}</small>
+              </span>
             </Link>
           ))}
         </div>

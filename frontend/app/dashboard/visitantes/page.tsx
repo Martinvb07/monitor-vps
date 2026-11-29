@@ -5,6 +5,7 @@ import {
   ResponsiveContainer, BarChart, Bar,
   XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts';
+import { chartAxis } from '@/components/ChartKit';
 import { api, type Visitantes, type LiveEntry } from '@/lib/api';
 
 function timeAgo(iso: string): string {
@@ -66,7 +67,7 @@ export default function VisitantesPage() {
     <>
       <div className="sec-marker reveal in">
         <span className="num">// 004</span>
-        <span className="ttl">VISITANTES</span>
+        <span className="ttl">Visitantes</span>
         <span className="meta">hoy · datos de Nginx</span>
       </div>
 
@@ -94,30 +95,24 @@ export default function VisitantesPage() {
           {/* Gráfica por hora */}
           <div className="sec-marker reveal in d1" style={{ marginTop: 48 }}>
             <span className="num">// tráfico</span>
-            <span className="ttl">REQUESTS POR HORA</span>
+            <span className="ttl">Requests por hora</span>
             <span className="meta">hoy</span>
           </div>
 
           <div className="hist-chart reveal in d1">
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={hourData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" vertical={false} />
-                <XAxis
-                  dataKey="hour"
-                  tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }}
-                  tickLine={false}
-                  axisLine={{ stroke: 'var(--rule)' }}
-                  tickFormatter={(v) => `${v}h`}
-                  interval={2}
-                />
-                <YAxis
-                  tick={{ fontFamily: 'var(--font-mono)', fontSize: 10, fill: 'var(--muted)' }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={36}
-                />
-                <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'var(--rule)' }} />
-                <Bar dataKey="requests" fill="var(--ink)" radius={[2, 2, 0, 0]} />
+              <BarChart data={hourData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gReq" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--signal)" stopOpacity={0.95} />
+                    <stop offset="100%" stopColor="var(--signal)" stopOpacity={0.45} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="var(--rule)" vertical={false} />
+                <XAxis dataKey="hour" {...chartAxis} tickFormatter={(v) => `${v}h`} interval={2} />
+                <YAxis {...chartAxis} width={40} />
+                <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'var(--paper-2)' }} />
+                <Bar dataKey="requests" fill="url(#gReq)" radius={[6, 6, 2, 2]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
