@@ -44,6 +44,8 @@ const apiLimiter = rateLimit({
 app.use('/api/', apiLimiter);
 
 app.use('/api/auth', require('./routes/auth'));
+// Sin login: página de descarga para clientes y descargas firmadas.
+app.use('/api/publico', require('./routes/publico'));
 
 app.use('/api/', authMiddleware);
 app.use('/api', require('./routes/status'));
@@ -64,6 +66,7 @@ app.use('/api/envfiles',  require('./routes/envfiles'));
 app.use('/api/nginx',     require('./routes/nginx'));
 app.use('/api/snippets',  require('./routes/snippets'));
 app.use('/api/backup',    require('./routes/backup'));
+app.use('/api/apps',      require('./routes/apps'));
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

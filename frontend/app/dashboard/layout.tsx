@@ -169,6 +169,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link href="/dashboard" className={`nav-link ${pathname === '/dashboard' ? 'is-active' : ''}`}>
               Estado
             </Link>
+            <Link href="/dashboard/apps" className={`nav-link ${pathname?.startsWith('/dashboard/apps') ? 'is-active' : ''}`}>
+              Mis Apps
+            </Link>
             {NAV_GROUPS.map((g) => (
               <NavDropdown
                 key={g.label}
@@ -225,6 +228,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             className={`mobile-nav-link ${pathname === '/dashboard' ? 'is-active' : ''}`}
             onClick={() => setMobileOpen(false)}>
             Estado
+          </Link>
+          <Link href="/dashboard/apps"
+            className={`mobile-nav-link ${pathname?.startsWith('/dashboard/apps') ? 'is-active' : ''}`}
+            onClick={() => setMobileOpen(false)}>
+            Mis Apps
           </Link>
 
           {NAV_GROUPS.map((g) => {

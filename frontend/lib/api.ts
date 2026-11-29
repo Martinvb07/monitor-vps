@@ -156,6 +156,15 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
 
+  apps: () => req<{ apps: MiApp[]; tokenConfigurado: boolean }>('/apps'),
+  appsRefrescar: () => req<{ ok: boolean }>('/apps/refrescar', { method: 'POST' }),
+  appAgregar: (repo: string, nombre: string, tipo: AppTipo) => req<MiApp>('/apps', { method: 'POST', body: JSON.stringify({ repo, nombre, tipo }) }),
+  appQuitar: (repo: string) => req<{ ok: boolean }>(`/apps/${encodeURIComponent(repo)}`, { method: 'DELETE' }),
+  appDescarga: (repo: string, assetId: number) => req<{ url: string }>('/apps/descarga', { method: 'POST', body: JSON.stringify({ repo, assetId }) }),
+  appLinks: () => req<ClienteLink[]>('/apps/links'),
+  appLinkCrear: (repo: string, cliente: string) => req<ClienteLink>('/apps/links', { method: 'POST', body: JSON.stringify({ repo, cliente }) }),
+  appLinkActivo: (token: string, activo: boolean) => req<ClienteLink>(`/apps/links/${token}`, { method: 'PATCH', body: JSON.stringify({ activo }) }),
+  appLinkBorrar: (token: string) => req<{ ok: boolean }>(`/apps/links/${token}`, { method: 'DELETE' }),
   snippets: () => req<Snippet[]>('/snippets'),
   snippetCreate: (name: string, command: string, serverId: string) => req<Snippet>('/snippets', { method: 'POST', body: JSON.stringify({ name, command, serverId }) }),
   snippetUpdate: (id: string, data: Partial<Snippet>) => req<Snippet>(`/snippets/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -382,4 +391,43 @@ export type Deploy = {
   mensaje: string;
   timestamp: string;
   estado: 'ok' | 'error';
+};
+
+export type AppTipo = 'android' | 'windows' | 'java' | 'juego' | 'web' | 'otro';
+
+export type AppArchivo = { id: number; nombre: string; tamano: number; descargas?: number };
+
+export type AppVersion = {
+  id: number;
+  tag: string;
+  nombre: string;
+  notas: string;
+  fecha: string;
+  prerelease: boolean;
+  archivos: AppArchivo[];
+};
+
+export type MiApp = {
+  repo: string;
+  nombre: string;
+  tipo: AppTipo;
+  privado?: boolean;
+  descripcion?: string;
+  lenguaje?: string | null;
+  url?: string;
+  actualizado?: string;
+  commits: { sha: string; mensaje: string; fecha: string; url: string }[];
+  versiones: AppVersion[];
+  links: number;
+  error?: string;
+};
+
+export type ClienteLink = {
+  token: string;
+  repo: string;
+  cliente: string;
+  activo: boolean;
+  creado: string;
+  descargas: number;
+  ultimaDescarga?: string;
 };
